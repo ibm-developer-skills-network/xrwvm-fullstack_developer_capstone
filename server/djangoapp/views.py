@@ -6,7 +6,7 @@ import logging
 import json
 from .populate import initiate
 from .models import CarMake, CarModel
-from .restapis import get_request, analyze_review_sentiments
+from .restapis import get_request, analyze_review_sentiments, post_review
 
 
 # Get an instance of a logger
@@ -136,6 +136,7 @@ def get_dealer_details(request, dealer_id):
 def add_review(request):
     if not request.user.is_anonymous:
         try:
+            post_review(json.loads(request.body))
             return JsonResponse({"status": 200})
         except Exception:
             return JsonResponse(
