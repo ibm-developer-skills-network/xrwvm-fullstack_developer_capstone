@@ -16,7 +16,7 @@ table{
   .review_panel{
     display: flex;
     flex-direction: column;
-    border: solid grey;
+    border: solid #3f7fd9;
     position: relative;
     height:7cm;
     width:6cm;
@@ -59,7 +59,8 @@ table{
     margin: 10px; /* Optional margin for spacing */
     font-style: italic;
     color: gray;
-    font-size: small;
+    font-size: 18px;
+    text-align: center;
 }
 
 .review {
@@ -83,6 +84,6 @@ table{
 }
 
 .review_icon:hover {
-  transform: scale(1.1);
-  border: solid lightgray;
+  transform: scale(2px);
+  border: solid #080808;
 }
