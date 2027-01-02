@@ -1,0 +1,2 @@
+[flake8]
+exclude = .git,node_modules,*/migrations/*

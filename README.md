@@ -1,28 +1,53 @@
-# Best Cars Dealership - Full Stack Review Portal
+# Best Cars: car dealership reviews
 
-## Project Overview
-This is a Capstone project for the IBM Full Stack Software Developer Professional Certificate. The application is a central database for national car dealership reviews, allowing users to look up branches by state and view or add customer reviews.
+A web app to browse car dealerships by state, read their reviews and post new ones. Each review is marked as positive, neutral or negative.
 
-## Architecture
-The project is built using a microservices architecture:
-- **Frontend:** React.js
-- **Backend:** Django (Web Server & User Management)
-- **Database:** SQLite (Cars Data) & MongoDB (Dealers and Reviews)
-- **Microservices:** 
-  - Node.js/Express (Dealers & Reviews API)
-  - Python/Flask (Sentiment Analysis using NLTK)
-- **Deployment:** Docker, Kubernetes, and IBM Cloud Code Engine.
+Capstone project of the IBM Full Stack Software Developer Professional Certificate, started from the course template.
 
-## Features
-- **Anonymous Users:** View About/Contact pages and dealership lists with state filtering.
-- **Authorized Users:** Login/Logout and post reviews with sentiment analysis integration.
-- **Admin Users:** Manage car makes and models through the Django admin site.
+## Parts
 
-## Setup and Installation
-1. Clone the repository.
-2. Install dependencies: `pip install -r requirements.txt`.
-3. Run migrations: `python3 manage.py migrate`.
-4. Start the server: `python3 manage.py runserver`.
+| Part | Folder | Tools |
+| --- | --- | --- |
+| Web pages | `server/frontend` | React |
+| Accounts, cars and API | `server/djangoapp` | Django, SQLite |
+| Dealers and reviews API | `server/database` | Node.js, Express, MongoDB |
+| Review sentiment | `server/djangoapp/microservices` | Flask, NLTK |
 
-## License
-This project is licensed under the Apache 2.0 License.
+## Run
+
+You need Docker, Node.js and Python 3.12 or newer.
+
+1. Start the dealers and sentiment services:
+
+   ```bash
+   cd server/database
+   docker compose up -d --build
+   ```
+
+2. Build the web pages:
+
+   ```bash
+   cd ../frontend
+   npm ci
+   npm run build
+   ```
+
+3. Start Django:
+
+   ```bash
+   cd ..
+   pip install -r requirements.txt
+   python manage.py migrate
+   python manage.py runserver
+   ```
+
+Then open http://localhost:8000.
+
+To use other service addresses, copy `server/djangoapp/.env.example` to `server/djangoapp/.env` and edit it.
+
+## Test
+
+```bash
+cd server
+python manage.py test
+```

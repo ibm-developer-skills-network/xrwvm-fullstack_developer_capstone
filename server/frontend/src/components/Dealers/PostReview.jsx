@@ -32,9 +32,8 @@ const PostReview = () => {
       return;
     }
 
-    let model_split = model.split(" ");
-    let make_chosen = model_split[0];
-    let model_chosen = model_split[1];
+    let make_chosen = model.split(" ")[0];
+    let model_chosen = model.slice(make_chosen.length + 1);
 
     let jsoninput = JSON.stringify({
       "name": name,
@@ -47,7 +46,6 @@ const PostReview = () => {
       "car_year": year,
     });
 
-    console.log(jsoninput);
     const res = await fetch(review_url, {
       method: "POST",
       headers: {
@@ -59,6 +57,8 @@ const PostReview = () => {
   const json = await res.json();
   if (json.status === 200) {
       window.location.href = window.location.origin+"/dealer/"+id;
+  } else {
+      alert("The review could not be posted. Please log in and try again.");
   }
 
   }
@@ -69,9 +69,7 @@ const PostReview = () => {
     const retobj = await res.json();
     
     if(retobj.status === 200) {
-      let dealerobjs = Array.from(retobj.dealer)
-      if(dealerobjs.length > 0)
-        setDealer(dealerobjs[0])
+      setDealer(retobj.dealer)
     }
   }
 
@@ -87,6 +85,7 @@ const PostReview = () => {
   useEffect(() => {
     get_dealer();
     get_cars();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   },[]);
 
 
@@ -101,16 +100,16 @@ const PostReview = () => {
       </div>
       <div className='input_field'>
       Car Make 
-      <select name="cars" id="cars" onChange={(e) => setModel(e.target.value)}>
-      <option value="" selected disabled hidden>Choose Car Make and Model</option>
+      <select name="cars" id="cars" defaultValue="" onChange={(e) => setModel(e.target.value)}>
+      <option value="" disabled hidden>Choose Car Make and Model</option>
       {carmodels.map(carmodel => (
-          <option value={carmodel.CarMake+" "+carmodel.CarModel}>{carmodel.CarMake} {carmodel.CarModel}</option>
+          <option key={carmodel.CarMake+" "+carmodel.CarModel} value={carmodel.CarMake+" "+carmodel.CarModel}>{carmodel.CarMake} {carmodel.CarModel}</option>
       ))}
       </select>        
       </div >
 
       <div className='input_field'>
-      Car Year <input type="int" onChange={(e) => setYear(e.target.value)} max={2023} min={2015}/>
+      Car Year <input type="number" onChange={(e) => setYear(e.target.value)} max={2023} min={2015}/>
       </div>
 
       <div>

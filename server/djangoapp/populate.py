@@ -41,11 +41,11 @@ def initiate():
          "car_make": car_make_instances[3]},
         {"name": "Carnival", "type": "SUV", "year": 2023,
          "car_make": car_make_instances[3]},
-        {"name": "Cerato", "type": "Sedan", "year": 2023,
+        {"name": "Cerato", "type": "SEDAN", "year": 2023,
          "car_make": car_make_instances[3]},
-        {"name": "Corolla", "type": "Sedan", "year": 2023,
+        {"name": "Corolla", "type": "SEDAN", "year": 2023,
          "car_make": car_make_instances[4]},
-        {"name": "Camry", "type": "Sedan", "year": 2023,
+        {"name": "Camry", "type": "SEDAN", "year": 2023,
          "car_make": car_make_instances[4]},
         {"name": "Kluger", "type": "SUV", "year": 2023,
          "car_make": car_make_instances[4]},
@@ -56,6 +56,7 @@ def initiate():
         CarModel.objects.create(
             name=data['name'],
             car_make=data['car_make'],
+            dealer_id=1,
             type=data['type'],
             year=data['year']
             )

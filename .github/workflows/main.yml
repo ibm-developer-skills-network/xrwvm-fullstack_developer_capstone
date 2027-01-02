@@ -13,10 +13,10 @@ jobs:
 
     steps:
     - name: Checkout Repository
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
     
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: '3.12'
 
@@ -41,12 +41,12 @@ jobs:
 
     steps:
     - name: Checkout Repository
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
 
     - name: Install Node.js
-      uses: actions/setup-node@v3
+      uses: actions/setup-node@v4
       with:
-        node-version: 14
+        node-version: 22
 
     - name: Install JSHint
       run: npm install jshint --global
@@ -54,5 +54,24 @@ jobs:
     - name: Run Linter
       run: |
         # يجد هذا الأمر جميع ملفات الجافا سكربت في مجلد قاعدة البيانات ويشغل JSHint عليها
-        find ./server/database -name "*.js" -exec jshint {} +
+        find ./server/database -name "*.js" -not -path "*/node_modules/*" -exec jshint {} +
         echo "Linted all the js files successfully"
+
+  test_django:
+    name: Test Django App
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Run Tests
+      working-directory: server
+      run: |
+        pip install -r requirements.txt
+        python manage.py test

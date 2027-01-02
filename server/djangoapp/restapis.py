@@ -1,50 +1,49 @@
-import requests
+import logging
 import os
+from urllib.parse import quote
+
+import requests
 from dotenv import load_dotenv
 
 load_dotenv()
 
-# تم تثبيت الرابط المحلي هنا مباشرة لضمان الاتصال السريع وتخطي مشاكل
-# البروكسي الخارجي
-backend_url = "http://localhost:3030"
+logger = logging.getLogger(__name__)
+
+TIMEOUT = 10
+backend_url = os.getenv('backend_url', default="http://localhost:3030")
 sentiment_analyzer_url = os.getenv(
     'sentiment_analyzer_url', default="http://localhost:5000/")
 
 
 def get_request(endpoint, **kwargs):
-    params = ""
-    if kwargs:
-        for key, value in kwargs.items():
-            params = params + key + "=" + str(value) + "&"
-        # نضع علامة الاستفهام فقط في حال وجود متغيرات فعلية مرسلة
-        request_url = backend_url + endpoint + "?" + params.rstrip('&')
-    else:
-        # إذا لم تكن هناك وسائط، نرسل الرابط نظيفاً تماماً بدون علامات زائدة
-        request_url = backend_url + endpoint
-
-    print("GET from {} ".format(request_url))
+    """Return the JSON answer of the dealers API, or None if it fails."""
     try:
-        response = requests.get(request_url)
+        response = requests.get(
+            backend_url + endpoint, params=kwargs, timeout=TIMEOUT)
+        response.raise_for_status()
         return response.json()
-    except Exception as err:
-        print(f"Network exception occurred: {err}")
+    except requests.RequestException as err:
+        logger.error("Dealers API request failed: %s", err)
+        return None
 
 
 def analyze_review_sentiments(text):
-    request_url = sentiment_analyzer_url + "analyze/" + text
+    """Return the sentiment of a review, or neutral if the service fails."""
+    request_url = (
+        sentiment_analyzer_url.rstrip("/") + "/analyze/" + quote(text, safe="")
+    )
     try:
-        response = requests.get(request_url)
+        response = requests.get(request_url, timeout=TIMEOUT)
+        response.raise_for_status()
         return response.json()
-    except Exception as err:
-        print(f"Unexpected {err=}, {type(err)=}")
-        print("Network exception occurred")
+    except requests.RequestException as err:
+        logger.error("Sentiment request failed: %s", err)
+        return {"sentiment": "neutral"}
 
 
 def post_review(data_dict):
-    request_url = backend_url + "/insert_review"
-    try:
-        response = requests.post(request_url, json=data_dict)
-        print(response.json())
-        return response.json()
-    except Exception as err:
-        print(f"Network exception occurred: {err}")
+    """Save a review. Raises requests.RequestException if it is not saved."""
+    response = requests.post(
+        backend_url + "/insert_review", json=data_dict, timeout=TIMEOUT)
+    response.raise_for_status()
+    return response.json()
