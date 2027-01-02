@@ -1,6 +1,13 @@
+from pathlib import Path
+import json
+
+import nltk
 from flask import Flask
 from nltk.sentiment import SentimentIntensityAnalyzer
-import json
+
+# The word list is stored next to this file, in the sentiment folder
+nltk.data.path.append(str(Path(__file__).resolve().parent))
+
 app = Flask("Sentiment Analyzer")
 
 sia = SentimentIntensityAnalyzer()
@@ -12,24 +19,18 @@ def home():
     Use /analyze/text to get the sentiment"
 
 
-@app.get('/analyze/<input_txt>')
+@app.get('/analyze/<path:input_txt>')
 def analyze_sentiment(input_txt):
-
-    scores = sia.polarity_scores(input_txt)
-    print(scores)
-    pos = float(scores['pos'])
-    neg = float(scores['neg'])
-    neu = float(scores['neu'])
-    res = "positive"
-    print("pos neg nue ", pos, neg, neu)
-    if (neg > pos and neg > neu):
-        res = "negative"
-    elif (neu > neg and neu > pos):
-        res = "neutral"
-    res = json.dumps({"sentiment": res})
-    print(res)
-    return res
+    # The compound score goes from -1 (negative) to 1 (positive)
+    compound = sia.polarity_scores(input_txt)["compound"]
+    if compound >= 0.05:
+        sentiment = "positive"
+    elif compound <= -0.05:
+        sentiment = "negative"
+    else:
+        sentiment = "neutral"
+    return json.dumps({"sentiment": sentiment})
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run()

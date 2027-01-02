@@ -1,23 +1,25 @@
-version: '3.9'
-
 services:
-  # Mongodb service
+  # MongoDB service
   mongo_db:
-    container_name: db_container
-    image: mongo:latest
-    ports:
-      - 27017:27017
+    image: mongo:8
     restart: always
     volumes:
       - mongo_data:/data/db
 
-  # Node api service
+  # Dealers and reviews API
   api:
-    image: nodeapp
+    build: .
+    restart: on-failure
     ports:
       - 3030:3030
-    depends_on: 
+    depends_on:
       - mongo_db
+
+  # Sentiment analysis service
+  sentiment:
+    build: ../djangoapp/microservices
+    ports:
+      - 5000:5000
 
 volumes:
   mongo_data: {}
