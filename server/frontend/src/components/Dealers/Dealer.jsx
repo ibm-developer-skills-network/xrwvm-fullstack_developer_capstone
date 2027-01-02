@@ -10,6 +10,9 @@ import Header from '../Header/Header';
 
 const Dealer = () => {
 
+  /* Buscar Autos*/
+  <a href={`/searchcars/${id}`}>SearchCars</a>	
+  
 
   const [dealer, setDealer] = useState({});
   const [reviews, setReviews] = useState([]);
